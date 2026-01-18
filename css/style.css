@@ -1,0 +1,50 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&display=swap');
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+::-webkit-scrollbar-track {
+    background: #1e293b; 
+}
+::-webkit-scrollbar-thumb {
+    background: #475569; 
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #64748b; 
+}
+
+/* Canvas Background */
+#gameCanvas {
+    background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+    cursor: crosshair;
+}
+
+/* Animations */
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+    100% { transform: translateY(0px); }
+}
+
+.animate-float {
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translate(0, 0); }
+    10%, 30%, 50%, 70%, 90% { transform: translate(-2px, -2px); }
+    20%, 40%, 60%, 80% { transform: translate(2px, 2px); }
+}
+
+.shake-effect {
+    animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+/* Text Stroke utility (if not using -webkit-text-stroke directly in tailwind config) */
+.text-stroke {
+    -webkit-text-stroke: 2px rgba(0,0,0,0.5);
+}
+
+/* Particles Canvas is handled in JS, but we can set base styles */

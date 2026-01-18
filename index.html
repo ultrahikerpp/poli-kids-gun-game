@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Poli Kids Gun Game</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-900 overflow-hidden select-none font-['Fredoka']">
+
+    <!-- Game Container -->
+    <div id="game-container" class="relative w-full h-screen flex justify-center items-center">
+        
+        <!-- Canvas Layer -->
+        <canvas id="gameCanvas" class="absolute top-0 left-0 w-full h-full z-10"></canvas>
+
+        <!-- UI Layer -->
+        <div id="ui-layer" class="absolute top-0 left-0 w-full h-full z-20 pointer-events-none">
+            
+            <!-- HUD -->
+            <div id="hud" class="hidden w-full h-full p-6 flex flex-col justify-between">
+                <!-- Top Bar -->
+                <div class="flex justify-between items-start">
+                    <!-- Player 1 Info -->
+                    <div class="flex flex-col gap-2">
+                        <div class="bg-blue-600/90 text-white px-6 py-2 rounded-full border-4 border-white/20 shadow-[0_0_20px_rgba(37,99,235,0.5)] transition-all">
+                            <span class="text-2xl font-bold">P1 (You)</span>
+                        </div>
+                        <div class="w-64 h-8 bg-slate-800/50 rounded-full border-2 border-white/10 relative overflow-hidden backdrop-blur-sm">
+                            <div id="p1-health-bar" class="absolute top-0 left-0 h-full bg-gradient-to-r from-green-400 to-green-600 w-full transition-all duration-300"></div>
+                        </div>
+                    </div>
+
+                    <!-- Scoreboard -->
+                    <div class="flex flex-col items-center gap-2">
+                        <div class="bg-slate-800/90 text-white px-8 py-4 rounded-2xl border-4 border-white/10 backdrop-blur-md shadow-xl">
+                            <span id="score-display" class="text-5xl font-black tracking-widest bg-gradient-to-br from-yellow-300 to-orange-500 bg-clip-text text-transparent drop-shadow-sm">0 - 0</span>
+                        </div>
+                        <div class="text-blue-300 font-bold tracking-wide uppercase text-sm">First to 5 Wins</div>
+                    </div>
+
+                    <!-- Player 2 Info -->
+                    <div class="flex flex-col gap-2 items-end">
+                        <div class="bg-red-600/90 text-white px-6 py-2 rounded-full border-4 border-white/20 shadow-[0_0_20px_rgba(220,38,38,0.5)] transition-all">
+                            <span class="text-2xl font-bold">P2 (Enemy)</span>
+                        </div>
+                        <div class="w-64 h-8 bg-slate-800/50 rounded-full border-2 border-white/10 relative overflow-hidden backdrop-blur-sm">
+                            <div id="p2-health-bar" class="absolute top-0 right-0 h-full bg-gradient-to-l from-red-400 to-red-600 w-full transition-all duration-300"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Bar (Controls Hint) -->
+                <div class="flex justify-center pb-4 opacity-75">
+                    <div class="bg-black/40 backdrop-blur-md rounded-full px-6 py-2 text-white/90 text-sm font-semibold border border-white/10 flex gap-6">
+                        <span class="flex items-center gap-2"><kbd class="bg-white/20 px-2 py-0.5 rounded text-xs min-w-[24px] text-center border-b-2 border-white/10">SPACE</kbd> / <kbd class="bg-white/20 px-2 py-0.5 rounded text-xs min-w-[24px] text-center border-b-2 border-white/10">L-Click</kbd> Shoot</span>
+                        <span class="flex items-center gap-2"><kbd class="bg-white/20 px-2 py-0.5 rounded text-xs min-w-[24px] text-center border-b-2 border-white/10">W</kbd><kbd class="bg-white/20 px-2 py-0.5 rounded text-xs min-w-[24px] text-center border-b-2 border-white/10">S</kbd> Move</span>
+                        <span class="flex items-center gap-2"><kbd class="bg-white/20 px-2 py-0.5 rounded text-xs min-w-[24px] text-center border-b-2 border-white/10">R-Click</kbd> Special</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Menus (Pointer events active) -->
+            <div id="menu-overlay" class="absolute top-0 left-0 w-full h-full flex justify-center items-center pointer-events-auto bg-slate-900/40 backdrop-blur-sm transition-all duration-500">
+                
+                <!-- Main Menu / Class Select -->
+                <div id="class-select" class="bg-white/10 backdrop-blur-xl p-10 rounded-3xl border border-white/20 shadow-[0_0_50px_rgba(0,0,0,0.5)] max-w-4xl w-full text-center">
+                    <h1 class="text-6xl font-black text-white mb-2 drop-shadow-[0_4px_0_rgba(0,0,0,0.2)]">Poli Kids Gun Game</h1>
+                    <p class="text-blue-200 text-xl mb-10 font-medium">Select Your Hero to Start!</p>
+
+                    <div class="grid grid-cols-3 gap-6 mb-10">
+                        <!-- Class Cards will be injected here via JS -->
+                        <div class="class-card bg-gradient-to-b from-blue-500 to-blue-700 p-6 rounded-2xl cursor-pointer hover:scale-105 transition-all hover:shadow-2xl hover:shadow-blue-500/50 border-4 border-transparent hover:border-white ring-4 ring-black/20 group" onclick="startGame('commando')">
+                            <div class="text-6xl mb-4 group-hover:scale-110 transition-transform">👮‍♂️</div>
+                            <h3 class="text-2xl font-bold text-white mb-1">Commando</h3>
+                            <p class="text-blue-100 text-sm">Balanced & Reliable</p>
+                        </div>
+
+                         <div class="class-card bg-gradient-to-b from-purple-500 to-purple-700 p-6 rounded-2xl cursor-pointer hover:scale-105 transition-all hover:shadow-2xl hover:shadow-purple-500/50 border-4 border-transparent hover:border-white ring-4 ring-black/20 group" onclick="startGame('sniper')">
+                            <div class="text-6xl mb-4 group-hover:scale-110 transition-transform">🦅</div>
+                            <h3 class="text-2xl font-bold text-white mb-1">Sniper</h3>
+                            <p class="text-purple-100 text-sm">Slow but Deadly</p>
+                        </div>
+
+                         <div class="class-card bg-gradient-to-b from-orange-500 to-orange-700 p-6 rounded-2xl cursor-pointer hover:scale-105 transition-all hover:shadow-2xl hover:shadow-orange-500/50 border-4 border-transparent hover:border-white ring-4 ring-black/20 group" onclick="startGame('gunner')">
+                            <div class="text-6xl mb-4 group-hover:scale-110 transition-transform">🤖</div>
+                            <h3 class="text-2xl font-bold text-white mb-1">Heavy Gunner</h3>
+                            <p class="text-orange-100 text-sm">Fast Fire Rate</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Game Over Screen -->
+                <div id="game-over" class="hidden text-center transform transition-all duration-500 scale-90 opacity-0">
+                    <h1 id="winner-text" class="text-7xl font-black text-white mb-6 drop-shadow-[0_4px_0_rgba(0,0,0,0.5)]">YOU WIN!</h1>
+                    <button onclick="location.reload()" class="bg-yellow-400 hover:bg-yellow-300 text-yellow-900 text-2xl font-bold px-10 py-4 rounded-full shadow-[0_10px_20px_rgba(250,204,21,0.4)] hover:shadow-[0_10px_30px_rgba(250,204,21,0.6)] hover:-translate-y-1 transition-all active:translate-y-0 active:shadow-none border-b-4 border-yellow-600">
+                        Play Again ⟳
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio (Optional placeholders) -->
+    <!-- <audio id="bgm" loop></audio> -->
+    <!-- <audio id="sfx-shoot"></audio> -->
+
+    <script src="js/game.js"></script>
+</body>
+</html>
