@@ -54,6 +54,9 @@ class Player {
         // Special Skills
         this.specialCooldown = 0;
         this.silencedTimer = 0;
+
+        // Weapons
+        this.weapon = 'GUN'; // GUN, KNIFE
     }
 
     getStats(type) {
@@ -149,6 +152,15 @@ class Player {
         ctx.shadowColor = this.stats.color;
         ctx.fillStyle = (this.silencedTimer > 0) ? '#555' : this.stats.color; // Grey out if silenced
         ctx.fillRect(this.x, this.y, this.width, this.height);
+
+        // Weapon Indicator
+        ctx.fillStyle = '#fff';
+        if (this.weapon === 'KNIFE') {
+            ctx.fillText('🔪', this.x + 15, this.y - 30);
+        } else {
+            // Maybe show weapon later
+        }
+
         ctx.shadowBlur = 0;
 
         // Draw Face/Direction
@@ -177,9 +189,19 @@ class Player {
     }
 
     shoot(isSpecial = false) {
-        if (this.cooldown > 0 && !isSpecial) return; // Special might bypass or have own cooldown
+        if (this.silencedTimer > 0 && this.weapon === 'GUN') return; // Silence only stops guns? Let's say yes for now, or maybe all attacks. Assuming gun only based on description.
+        // Actually silence usually stops all "skills/attacks". Let's block both for balance unless requested otherwise.
+        if (this.silencedTimer > 0) return;
 
-        const startX = (this.facing === 1) ? this.x + this.width : this.x;
+        if (this.cooldown > 0 && !isSpecial) return;
+
+        // Knife Attack
+        if (this.weapon === 'KNIFE' && !isSpecial) {
+            this.knifeAttack();
+            return;
+        }
+
+        if (isSpecial && this.specialCooldown > 0) return; // Special Cooldown Check
         const startY = this.y + this.height / 2;
 
         let dmg = this.stats.dmg;
@@ -207,6 +229,8 @@ class Player {
 
         if (!isSpecial) this.cooldown = this.stats.shootDelay;
     }
+
+
 }
 
 class Projectile {
@@ -413,6 +437,28 @@ function update() {
     // Player 2
     if (gameState.p2) {
         gameState.p2.update();
+    }
+
+    // Body Collision Check (Touching deals damage)
+    if (gameState.p1 && gameState.p2) {
+        if (gameState.p1.x < gameState.p2.x + gameState.p2.width &&
+            gameState.p1.x + gameState.p1.width > gameState.p2.x &&
+            gameState.p1.y < gameState.p2.y + gameState.p2.height &&
+            gameState.p1.y + gameState.p1.height > gameState.p2.y) {
+
+            // Overlap detected: Deal 1 damage per frame
+            gameState.p2.hp -= 1; // P2 takes damage
+
+            // Visual feedback (optional)
+            // spawnParticles(gameState.p2.x + gameState.p2.width/2, gameState.p2.y + gameState.p2.height/2, '#ff0000', 1);
+
+            if (gameState.p2.hp <= 0) {
+                gameState.score.p1++;
+                updateScoreUI();
+                checkWin();
+                if (gameState.currentStatus === 'PLAYING') resetRound();
+            }
+        }
     }
 
     // Projectiles
